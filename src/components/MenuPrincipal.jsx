@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import './MenuPrincipal.css';
 
-function MenuPrincipal({ onSelectMode }) {
+function MenuPrincipal({ onSelectMode, setNombreJugador, setProfundidadIA }) {
   // Empezamos mostrando los 'modos'. Cuando elijan humano, cambiaremos a 'dificultades'
   const [vistaActual, setVistaActual] = useState('modos');
   const hacerClic = (accion) => {
@@ -21,23 +21,50 @@ function MenuPrincipal({ onSelectMode }) {
           
           {/* VISTA 1: MODOS DE JUEGO */}
           {vistaActual === 'modos' && (
-            <>
-              <button 
-                className="btn-modo humano" 
-                onClick={() => hacerClic(() => setVistaActual('dificultades'))}
-              >
-                <img src="/red-sprite.png" alt="Icono Red" className="icono-red" />
-                <span>Humano vs IA</span>
-              </button>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               
-              <button 
-                className="btn-modo ia" 
-                onClick={() => hacerClic(() => onSelectMode('ia_vs_ia'))}
-              >
-                <img src="/pokebola-sprite.png" alt="Icono Pokebola" className="icono-pokebola" />
-                <span>IA vs IA</span>
-              </button>
-            </>
+              {/* EL CAMPO DE NOMBRE (Se queda arriba) */}
+              <div className="input-nombre-container" style={{ marginBottom: '40px', textAlign: 'center', marginTop: '-40px' }}>
+                <label style={{ color: 'white', fontFamily: "'Press Start 2P', cursive", fontSize: '0.8rem', display: 'block', marginBottom: '15px' }}>
+                  Nombre del Entrenador:
+                </label>
+                
+                <input 
+                  type="text" 
+                  placeholder="Ej: Punch" 
+                  maxLength={15}
+                  onChange={(e) => {
+                    const valor = e.target.value.trim();
+                    if (setNombreJugador) setNombreJugador(valor !== "" ? valor : "Player");
+                  }}
+                  style={{ 
+                    padding: '12px 20px', 
+                    fontFamily: "'Press Start 2P', cursive", 
+                    textAlign: 'center', 
+                    borderRadius: '8px',
+                    border: '3px solid #38bdf8',
+                    backgroundColor: '#1e293b',
+                    color: 'white',
+                    outline: 'none',
+                    width: '250px'
+                  }}
+                />
+              </div>
+
+              {/* LOS BOTONES DE MODO (Uno al lado del otro) */}
+              <div className="contenedor-modos" style={{ display: 'flex', flexDirection: 'row', gap: '30px', justifyContent: 'center' }}>
+                <button className="btn-modo humano" onClick={() => hacerClic(() => setVistaActual('dificultades'))}>
+                  <img src="/red-sprite.png" alt="Icono Red" className="icono-red" />
+                  <span>Humano vs IA</span>
+                </button>
+                
+                <button className="btn-modo ia" onClick={() => hacerClic(() => onSelectMode('ia_vs_ia'))}>
+                  <img src="/pokebola-sprite.png" alt="Icono Pokebola" className="icono-pokebola" />
+                  <span>IA vs IA</span>
+                </button>
+              </div>
+
+            </div>
           )}
 
           {/* VISTA 2: DIFICULTADES (Aparecen girando) */}
@@ -50,9 +77,10 @@ function MenuPrincipal({ onSelectMode }) {
                 <span>Fácil</span>
               </button>
 
+              {/* ¡AQUÍ ESTÁ EL CAMBIO! Ahora no avanza de frente, sino que cambia a la vista de profundidad */}
               <button 
                 className="btn-modo medio flip-animacion retraso-1" 
-                onClick={() => hacerClic(() => onSelectMode('humano_vs_ia_medio'))}
+                onClick={() => hacerClic(() => setVistaActual('profundidad'))}
               >
                 <span>Medio</span>
               </button>
@@ -64,7 +92,6 @@ function MenuPrincipal({ onSelectMode }) {
                 <span>Difícil</span>
               </button>
 
-              {/* Un pequeño botón para regresar por si se arrepienten */}
               <button 
                 className="btn-texto flip-animacion retraso-3" 
                 onClick={() => hacerClic(() => setVistaActual('modos'))}
@@ -73,6 +100,39 @@ function MenuPrincipal({ onSelectMode }) {
               </button>
             </>
           )}
+
+          {/* VISTA 3: SELECTOR DE PROFUNDIDAD (Solo aparece si eligen Medio) */}
+          {vistaActual === 'profundidad' && (
+            <div style={{ textAlign: 'center' }}>
+              <h3 style={{ color: '#fbbf24', fontFamily: "'Press Start 2P', cursive", fontSize: '1rem', marginBottom: '20px' }}>
+                Profundidad IA 
+              </h3>
+              
+              <div style={{ display: 'flex', gap: '15px', justifyContent: 'center', marginBottom: '20px' }}>
+                {[1, 2, 3, 4].map((num) => (
+                  <button 
+                    key={num}
+                    className="btn-modo facil flip-animacion" 
+                    style={{ width: '60px', height: '60px', fontSize: '1.2rem', minWidth: 'auto', padding: 0 }}
+                    onClick={() => hacerClic(() => {
+                      if (setProfundidadIA) setProfundidadIA(num); // Guardamos el número en la memoria
+                      onSelectMode('humano_vs_ia_medio'); // Y AHORA SÍ, avanzamos a elegir personajes
+                    })}
+                  >
+                    <span>{num}</span>
+                  </button>
+                ))}
+              </div>
+
+              <button 
+                className="btn-texto flip-animacion" 
+                onClick={() => hacerClic(() => setVistaActual('dificultades'))}
+              >
+                Volver a Dificultad
+              </button>
+            </div>
+          )}
+
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { pokemonData, getSpriteUrl, getCryUrl } from '../data/DataPokemon';
 import './ArenaBatalla.css';
 
-function ArenaBatalla({ equipo, modoJuego }) {
+function ArenaBatalla({ equipo, modoJuego, nombreJugador }) {
   const [mostrandoIntro, setMostrandoIntro] = useState(true);
   
   // --- ESTADOS ---
@@ -15,7 +15,13 @@ function ArenaBatalla({ equipo, modoJuego }) {
     audio.play().catch(e => console.log(e));
     if (accion) accion();
   };
-  
+
+  const entrenador = nombreJugador ? nombreJugador : "Player";
+
+  if (!equipo || equipo.length === 0) {
+    return <div style={{ color: 'white', textAlign: 'center', marginTop: '20vh' }}>Cargando combate...</div>;
+  }
+
   // NUEVO: Para saber qué Pokémon está peleando actualmente (empieza con el primero, índice 0)
   const [indiceActivo, setIndiceActivo] = useState(0);
   const [animandoRetirada, setAnimandoRetirada] = useState(false);
@@ -42,16 +48,17 @@ function ArenaBatalla({ equipo, modoJuego }) {
   useEffect(() => {
     const timer = setTimeout(() => {
       setMostrandoIntro(false);
-      mostrarMensaje(`¡Un ${enemigo.name} salvaje apareció! ¿Qué hará ${miPokemon.name}?`);
-
+      // Usamos equipo[0].name para la intro, así no depende de miPokemon
+      mostrarMensaje(`¡Maestro Yanfri elige a ${enemigo.name}! ¿Qué hará ${equipo[0].name}?`);
+      
       reproducirGrito(enemigo.id);
-
       setTimeout(() => {
-        reproducirGrito(miPokemon.id);
+        reproducirGrito(equipo[0].id);
       }, 800);
+
     }, 2500);
     return () => clearTimeout(timer);
-  }, [enemigo.name, enemigo.id]); 
+  }, []);
 
   const cancelarAtaque = () => {
     setMenuActivo('principal');
@@ -66,7 +73,7 @@ function ArenaBatalla({ equipo, modoJuego }) {
       const pokeNuevo = equipo[index].name;
       
       setMenuActivo('principal'); 
-      mostrarMensaje(`¡Regresa ${pokeAnterior}! ¡Adelante, ${pokeNuevo}!`);
+      mostrarMensaje(`¡${entrenador}: Regresa ${pokeAnterior}! ¡Adelante, ${pokeNuevo}!`);
       
       // 1. Iniciamos la animación de retirada
       setAnimandoRetirada(true);

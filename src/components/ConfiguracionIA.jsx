@@ -70,6 +70,26 @@ function ConfiguracionIA({ onVolver, onContinuar }) {
 
       </div>
 
+      {difCansaya === 'medio' && (
+              <div className="selector-profundidad" style={{ marginTop: '30px', textAlign: 'center', animation: 'aparecerYDesaparecer 0.5s forwards' }}>
+                <h4 style={{ color: '#fbbf24', fontSize: '0.8rem', marginBottom: '15px' }}>
+                  Profundidad (Minimax):
+                </h4>
+                <div style={{ display: 'flex', gap: '15px', justifyContent: 'center' }}>
+                  {[1, 2, 3, 4].map((num) => (
+                    <button 
+                      key={num}
+                      className={`btn-hex ${profundidad === num ? 'btn-ataque' : 'btn-cancelar'}`}
+                      style={{ width: '60px', height: '50px', fontSize: '1.2rem', padding: '0', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+                      onClick={() => hacerClic(() => setProfundidad(num))}
+                    >
+                      {num}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
       {/* BOTONES DE NAVEGACIÓN */}
       <div className="navegacion-inferior">
         <button className="btn-texto" onClick={() => hacerClic(onVolver)}>

@@ -20,11 +20,18 @@ function App() {
     }
   };
 
+  const [nombreJugador, setNombreJugador] = useState("Player");
+  const [profundidadIA, setProfundidadIA] = useState(1);
+
   return (
     <div>
       {/* MENÚ PRINCIPAL */}
       {pantallaActual === 'menu' && (
-        <MenuPrincipal onSelectMode={manejarSeleccionModo} />
+        <MenuPrincipal 
+              onSelectMode={manejarSeleccionModo} 
+              setNombreJugador={setNombreJugador} 
+              setProfundidadIA={setProfundidadIA} 
+            />
       )}
 
       {/* CONFIGURACIÓN IA VS IA */}
@@ -55,8 +62,12 @@ function App() {
 
       {/* PANTALLA DE BATALLA */}
       {pantallaActual === 'batalla' && (
-        <ArenaBatalla equipo={equipoElegido} modoJuego={modoJuego} />
-      )}
+            <ArenaBatalla 
+              equipo={equipoElegido} 
+              modoJuego={modoJuego} 
+              nombreJugador={nombreJugador} /* <--- ¡ESTO ES VITAL PARA QUE NO DIGA UNDEFINED! */
+            />
+          )}
     </div>
   );
 }
